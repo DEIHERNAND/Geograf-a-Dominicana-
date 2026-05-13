@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geografía Dominicana — Juego Interactivo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Source+Sans+3:wght@400;600&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0a1f14;font-family:'Source Sans 3',sans-serif;color:#e0f0e8}
+
+  /* ── PALMA DECORATIVA ── */
+  body::before{
+    content:'';
+    position:fixed;top:0;right:0;
+    width:320px;height:320px;
+    background:radial-gradient(ellipse at 80% 20%, rgba(45,90,61,.35) 0%, transparent 70%);
+    pointer-events:none;z-index:0
+  }
+
+  .wrapper{
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    padding:32px 20px 48px;
+    position:relative;z-index:1
+  }
+
+  /* ── HEADER ── */
+  .badge{
+    background:#1a3a2a;border:1px solid #2d5a3d;
+    color:#8ab8a0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    padding:5px 16px;border-radius:20px;margin-bottom:20px
+  }
+  h1{
+    font-family:'Lora',serif;font-size:clamp(28px,5vw,48px);font-weight:700;
+    color:#f5d78c;text-align:center;line-height:1.2;margin-bottom:10px
+  }
+  h1 span{color:#5cb85c}
+  .subtitle{
+    color:#8ab8a0;font-size:15px;text-align:center;
+    max-width:480px;line-height:1.6;margin-bottom:32px
+  }
+
+  /* ── PLAY CARD ── */
+  .play-card{
+    background:#122618;border:1px solid #2d5a3d;
+    border-radius:16px;overflow:hidden;
+    width:100%;max-width:680px;
+    box-shadow:0 24px 64px rgba(0,0,0,.5);
+    margin-bottom:28px
+  }
+  .play-card-top{
+    background:#1a3a2a;padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid #2d5a3d
+  }
+  .play-card-dot{width:10px;height:10px;border-radius:50%;background:#5cb85c;animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.85)}}
+  .play-card-title{font-family:'Lora',serif;color:#f5d78c;font-size:14px;font-weight:600}
+  .play-card-info{font-size:11px;color:#8ab8a0}
+
+  /* ── BOTÓN PRINCIPAL ── */
+  .btn-play{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    width:100%;padding:22px;
+    background:linear-gradient(135deg,#1e5c35 0%,#2d7a4a 100%);
+    color:#e8f5ec;font-family:'Lora',serif;font-size:18px;font-weight:600;
+    border:none;cursor:pointer;
+    transition:filter .2s,transform .15s;
+    text-decoration:none
+  }
+  .btn-play:hover{filter:brightness(1.15);transform:scale(1.01)}
+  .btn-play:active{transform:scale(.99)}
+  .btn-play .btn-icon{font-size:26px}
+
+  .play-meta{
+    padding:12px 20px;
+    display:flex;gap:16px;justify-content:center;flex-wrap:wrap
+  }
+  .meta-chip{
+    background:#0d2118;border:1px solid #2d5a3d;
+    color:#8ab8a0;font-size:11px;padding:4px 12px;border-radius:12px;
+    display:flex;align-items:center;gap:5px
+  }
+  .meta-chip span{color:#f5d78c;font-weight:600}
+
+  /* ── SHARE SECTION ── */
+  .share-section{
+    width:100%;max-width:680px;
+    background:#122618;border:1px solid #2d5a3d;border-radius:12px;
+    padding:20px;margin-bottom:24px
+  }
+  .share-title{
+    font-family:'Lora',serif;color:#f5d78c;font-size:14px;font-weight:600;
+    margin-bottom:14px;display:flex;align-items:center;gap:8px
+  }
+  .url-row{display:flex;gap:8px;align-items:stretch}
+  .url-box{
+    flex:1;background:#0d2118;border:1px solid #3d7a52;
+    color:#8ab8a0;font-size:12px;padding:10px 14px;
+    border-radius:8px;font-family:'Source Sans 3',sans-serif;
+    word-break:break-all;line-height:1.4;
+    cursor:pointer;transition:border-color .2s
+  }
+  .url-box:hover{border-color:#f5d78c;color:#f5d78c}
+  .copy-btn{
+    background:#1a3a2a;border:1px solid #3d7a52;color:#8ab8a0;
+    padding:10px 16px;border-radius:8px;font-size:12px;cursor:pointer;
+    font-family:'Source Sans 3',sans-serif;white-space:nowrap;
+    transition:all .2s;flex-shrink:0
+  }
+  .copy-btn:hover{background:#2d5a3d;border-color:#f5d78c;color:#f5d78c}
+  .copy-btn.copied{background:#1a5c2a;border-color:#5cb85c;color:#5cb85c}
+
+  .share-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .share-btn{
+    flex:1;min-width:120px;
+    background:#0d2118;border:1px solid #2d5a3d;
+    color:#8ab8a0;font-size:12px;padding:9px 12px;
+    border-radius:8px;cursor:pointer;text-align:center;
+    font-family:'Source Sans 3',sans-serif;
+    transition:all .2s;text-decoration:none;display:inline-block
+  }
+  .share-btn:hover{background:#1a3a2a;border-color:#3d7a52;color:#f5d78c}
+
+  /* ── INSTRUCCIONES ── */
+  .info-grid{
+    width:100%;max-width:680px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;margin-bottom:24px
+  }
+  .info-card{
+    background:#122618;border:1px solid #1e4a2a;border-radius:10px;
+    padding:14px;text-align:center
+  }
+  .info-card .ic-icon{font-size:22px;margin-bottom:6px}
+  .info-card .ic-title{color:#f5d78c;font-size:12px;font-weight:600;margin-bottom:3px}
+  .info-card .ic-desc{color:#8ab8a0;font-size:10px;line-height:1.4}
+
+  /* ── NOTA ── */
+  .note{
+    width:100%;max-width:680px;
+    background:#1a2e00;border:1px solid #3d6010;border-radius:10px;
+    padding:14px 18px;font-size:12px;color:#a8c870;line-height:1.6;
+    text-align:center
+  }
+  .note strong{color:#f5d78c}
+
+  /* ── PASOS GITHUB ── */
+  .steps-section{
+    width:100%;max-width:680px;
+    background:#122618;border:1px solid #2d5a3d;border-radius:12px;
+    padding:20px;margin-top:16px
+  }
+  .steps-title{
+    font-family:'Lora',serif;color:#f5d78c;font-size:14px;font-weight:600;
+    margin-bottom:14px
+  }
+  .step{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:10px 0;border-bottom:1px solid #1a3a2a
+  }
+  .step:last-child{border-bottom:none;padding-bottom:0}
+  .step-num{
+    background:#1a3a2a;border:1px solid #3d7a52;
+    color:#f5d78c;font-family:'Lora',serif;font-weight:600;font-size:13px;
+    width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0
+  }
+  .step-body{flex:1}
+  .step-title{color:#e0f0e8;font-size:13px;font-weight:600;margin-bottom:3px}
+  .step-desc{color:#8ab8a0;font-size:11px;line-height:1.5}
+  .step-link{color:#5cb85c;text-decoration:none;font-size:11px}
+  .step-link:hover{text-decoration:underline}
+  code{
+    background:#0d2118;border:1px solid #2d5a3d;
+    color:#a8f0bc;font-size:10px;padding:1px 6px;border-radius:4px;
+    font-family:'Courier New',monospace
+  }
+
+  @media(max-width:480px){
+    h1{font-size:26px}
+    .btn-play{font-size:16px;padding:18px}
+    .url-row{flex-direction:column}
+    .copy-btn{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="badge">🌴 República Dominicana</div>
+  <h1>Geografía <span>Dominicana</span></h1>
+  <p class="subtitle">Juego educativo interactivo. Lanza el dado, responde preguntas y ubica puntos en el mapa. Solo o con un amigo.</p>
+
+  <!-- PLAY CARD -->
+  <div class="play-card">
+    <div class="play-card-top">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="play-card-dot"></div>
+        <span class="play-card-title">Juego listo para jugar</span>
+      </div>
+      <span class="play-card-info">📱 Funciona en PC y móvil</span>
+    </div>
+    <a href="juego_geografia_rd_v5.html" class="btn-play">
+      <span class="btn-icon">🎲</span>
+      Abrir el Juego
+    </a>
+    <div class="play-meta">
+      <div class="meta-chip">🗺️ <span>20</span> Preguntas</div>
+      <div class="meta-chip">👥 Hasta <span>2</span> Jugadores</div>
+      <div class="meta-chip">⏱️ Sin límite de tiempo</div>
+      <div class="meta-chip">🏆 Casillas especiales</div>
+    </div>
+  </div>
+
+  <!-- INFO GRID -->
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="ic-icon">🎲</div>
+      <div class="ic-title">Tira el Dado</div>
+      <div class="ic-desc">Avanza por el tablero de 20 casillas tipo Parqués</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">❓</div>
+      <div class="ic-title">Responde</div>
+      <div class="ic-desc">Preguntas de opción múltiple y ubicación en el mapa</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">🚀</div>
+      <div class="ic-title">Casillas Especiales</div>
+      <div class="ic-desc">Avanza 3, pierde turno, tira doble o vuelve al inicio</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">🏆</div>
+      <div class="ic-title">Gana</div>
+      <div class="ic-desc">El jugador con más puntos al agotar las 20 preguntas</div>
+    </div>
+  </div>
+
+  <!-- SHARE SECTION -->
+  <div class="share-section">
+    <div class="share-title">🔗 Compartir el juego</div>
+
+    <div class="url-row">
+      <div class="url-box" id="url-display" onclick="copyURL()">
+        📂 Para compartir en línea, sube el archivo a GitHub Pages.<br>
+        El enlace aparecerá automáticamente aquí una vez publicado.
+      </div>
+      <button class="copy-btn" id="copy-btn" onclick="copyURL()">📋 Copiar</button>
+    </div>
+
+    <div class="share-btns">
+      <a href="https://wa.me/?text=¡Juega%20Geografía%20Dominicana!%20Un%20juego%20educativo%20interactivo.%20Descarga%20el%20archivo%20y%20ábrelo%20en%20tu%20navegador%20🌴🗺️" target="_blank" class="share-btn">💬 WhatsApp</a>
+      <a href="mailto:?subject=Juego%20de%20Geografía%20Dominicana&body=¡Te%20comparto%20este%20juego%20educativo%20interactivo%20sobre%20la%20geografía%20de%20la%20República%20Dominicana!%20Solo%20abre%20el%20archivo%20HTML%20en%20tu%20navegador%20para%20jugar%20🌴" class="share-btn">📧 Email</a>
+      <a href="https://t.me/share/url?url=https://github.com&text=¡Juega%20Geografía%20Dominicana!" target="_blank" class="share-btn">✈️ Telegram</a>
+    </div>
+  </div>
+
+  <!-- PASOS GITHUB -->
+  <div class="steps-section">
+    <div class="steps-title">📡 Cómo publicar el juego en línea (gratis)</div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Crea una cuenta en GitHub</div>
+        <div class="step-desc">Ve a <a href="https://github.com" target="_blank" class="step-link">github.com</a> y regístrate gratis. Es como Google Drive pero para archivos web.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Crea un repositorio nuevo</div>
+        <div class="step-desc">Haz clic en "New repository". Nómbralo <code>juego-rd</code> y márcalo como <strong>Public</strong>. Activa "Add a README file".</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Sube los 2 archivos HTML</div>
+        <div class="step-desc">Haz clic en "Add file → Upload files" y sube <code>juego_geografia_rd_v5.html</code> y este archivo <code>lanzador_juego_rd.html</code>. Confirma con "Commit changes".</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Activa GitHub Pages</div>
+        <div class="step-desc">Ve a Settings → Pages → Source: selecciona <code>main</code> branch y carpeta <code>/ (root)</code>. Guarda. En ~2 minutos tendrás un enlace.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Tu enlace estará listo</div>
+        <div class="step-desc">El enlace será algo como:<br>
+        <code>https://TU-USUARIO.github.io/juego-rd/lanzador_juego_rd.html</code><br>
+        ¡Compártelo con quien quieras! Funciona en cualquier dispositivo.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="note" style="margin-top:16px">
+    <strong>📁 Modo offline:</strong> También puedes compartir directamente el archivo <strong>juego_geografia_rd_v5.html</strong> por WhatsApp o email. Quien lo reciba solo tiene que abrirlo en su navegador — no necesita instalar nada.
+  </div>
+
+</div>
+
+<script>
+  // Detectar si estamos en un servidor (URL real) o local
+  function detectURL(){
+    const loc = window.location.href;
+    if(loc.startsWith('file://') || loc.startsWith('blob:')){
+      return null; // local
+    }
+    // Construir URL al juego basado en la URL actual
+    return loc.replace('lanzador_juego_rd.html','juego_geografia_rd_v5.html');
+  }
+
+  const gameURL = detectURL();
+  const urlDisplay = document.getElementById('url-display');
+  const copyBtn = document.getElementById('copy-btn');
+
+  if(gameURL){
+    urlDisplay.textContent = gameURL;
+    urlDisplay.style.color = '#a8f0bc';
+    urlDisplay.style.fontFamily = 'Courier New, monospace';
+    urlDisplay.style.fontSize = '11px';
+  }
+
+  function copyURL(){
+    const url = gameURL || 'Sube los archivos a GitHub Pages para obtener el enlace público.';
+    if(gameURL){
+      navigator.clipboard.writeText(url).then(()=>{
+        copyBtn.textContent = '✅ ¡Copiado!';
+        copyBtn.classList.add('copied');
+        setTimeout(()=>{ copyBtn.textContent='📋 Copiar'; copyBtn.classList.remove('copied'); },2500);
+      }).catch(()=>{
+        // fallback
+        const ta=document.createElement('textarea');
+        ta.value=url;document.body.appendChild(ta);ta.select();
+        document.execCommand('copy');document.body.removeChild(ta);
+        copyBtn.textContent='✅ ¡Copiado!';
+        copyBtn.classList.add('copied');
+        setTimeout(()=>{ copyBtn.textContent='📋 Copiar'; copyBtn.classList.remove('copied'); },2500);
+      });
+    } else {
+      alert('Sube el juego a GitHub Pages primero para obtener un enlace público que se pueda compartir.');
+    }
+  }
+</script>
+</body>
+</html>
